@@ -1,0 +1,22 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Ansible
+*.retry
+*.log
+
+# Project specific
+# Users folder
+users/
+
+# Dictionary folder
+scripts/generate_names/dictionaries/
+
+# hosts file
+hosts.ini

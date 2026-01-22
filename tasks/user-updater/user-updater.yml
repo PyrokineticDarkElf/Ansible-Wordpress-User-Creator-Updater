@@ -1,0 +1,22 @@
+---
+# This file handles the logic for updating an existing WordPress user.
+- name: "Update WordPress User via WP-CLI"
+  ansible.builtin.command:
+    cmd: >
+      wp user update "{{ wp_user.email }}"
+      --role="{{ final_role }}"
+      --display_name="{{ gen_display_name }}"
+      --user_nicename="{{ gen_nicename }}"
+      --first_name="{{ wp_user.first_name }}"
+      --last_name="{{ wp_user.last_name }}"
+      {{ '--description' if wp_user.description else '' }}
+      --skip-email={{ final_skip_email }}
+      --path="{{ wp_path }}"
+  register: wp_update_result
+  # We check the output to see if an update actually happened, 
+  # though WP-CLI returns 0 even if no fields were changed.
+  changed_when: "'Success: Updated user' in wp_update_result.stdout"
+
+- name: "Log Update Success"
+  ansible.builtin.debug:
+    msg: "✅ Successfully updated user '{{ wp_user.email }}' on {{ inventory_hostname }}"

@@ -1,0 +1,28 @@
+---
+# This playbook will create new users in WordPress using WP-CLI and data found in the users/*.csv files.
+# the users' files are for agency (us) and client (them).
+
+- name: WordPress User Creation
+  hosts: wordpress_servers
+  gather_facts: yes
+  vars:
+    ansible_python_interpreter: auto_silent
+    wp_path: "public_html"
+    users:
+      - file: users.csv
+        overrides: # global overrides for all users in file
+          #role: "administrator" # default to subscriber
+          send_email: false # default to false
+
+  tasks:
+
+    # Run Preflight Checks
+    - name: Run Preflight Checks
+      ansible.builtin.include_tasks: tasks/preflight.yml
+
+    # 2. Kick off the nested loop: For each entry in 'users' list, run the group processor
+    - name: Process each CSV file group
+      ansible.builtin.include_tasks: tasks/process_csv_group.yml
+      loop: "{{ users }}"
+      loop_control:
+        loop_var: group # Renamed from 'item' to avoid conflict with the CSV rows later

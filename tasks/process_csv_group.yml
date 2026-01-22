@@ -1,0 +1,18 @@
+---
+- name: "Read users from {{ group.file }}"
+  community.general.read_csv:
+    path: "users/{{ group.file }}"
+  register: csv_data
+  delegate_to: localhost
+
+- name: "Generate a pool of unique usernames for {{ group.file }}"
+  ansible.builtin.set_fact:
+    # Run script and convert newline-separated output into a list
+    name_pool: "{{ lookup('ansible.builtin.pipe', 'python3 scripts/generate_names/generate.py ' + (csv_data.list | length | string)) | split('\n') }}"
+  delegate_to: localhost
+
+- name: "Iterate through rows in {{ group.file }}"
+  ansible.builtin.include_tasks: tasks/manage_single_user.yml
+  loop: "{{ csv_data.list }}"
+  loop_control:
+    index_var: user_idx # Tracks the current position (0, 1, 2...)

@@ -1,0 +1,17 @@
+[
+    "Dog",
+    "Cat",
+    "Duck",
+    "Bat",
+    "Penguin",
+    "Mouse",
+    "Horse",
+    "Fish",
+    "Monkey",
+    "Panda",
+    "Rabbit",
+    "Sheep",
+    "Turtle",
+    "Wolf",
+    "Zebra"
+]

@@ -1,0 +1,41 @@
+---
+# Combine Data & Set Shared Facts
+- name: "Prepare Shared Facts for {{ item.email }}"
+  ansible.builtin.set_fact:
+    # Basic data
+    wp_user: "{{ item | combine(group.overrides | default({})) }}"
+    # Common generated fields
+    gen_display_name: "{{ item.first_name }} {{ item.last_name }}"
+    gen_nicename: "{{ (item.first_name + '-' + item.last_name) | lower | replace(\"'\", '') | replace(' ', '-') }}"
+    # Role logic
+    final_role: "{{ group.overrides.role | default(item.role) | default('subscriber') }}"
+    # Send email logic
+    final_send_email: "{{ is_sending }}"
+    final_skip_email: "{{ not is_sending }}"
+  vars:
+    is_sending: "{{ group.overrides.send_email | default(item.send_email) | default(false) | bool }}"
+
+- name: "Validate User Data"
+  ansible.builtin.assert:
+    that:
+      - "wp_user.first_name is regex('^[a-zA-Z0-9\\s\\-\\']+$')"
+      - "final_role is regex('^(administrator|editor|author|contributor|subscriber)$')"
+    fail_msg: "Validation failed for {{ wp_user.email }}"
+
+# Check Existence
+- name: "Check if user exists"
+  ansible.builtin.command: "wp user get {{ wp_user.email }} --format=json"
+  args:
+    chdir: "{{ wp_path }}"
+  register: user_exists
+  changed_when: false
+  failed_when: false
+
+# Branching Logic
+- name: "Create User"
+  ansible.builtin.include_tasks: user-creator/user-creator.yml
+  when: user_exists.rc != 0
+
+- name: "Update User"
+  ansible.builtin.include_tasks: user-updater/user-updater.yml
+  when: user_exists.rc == 0

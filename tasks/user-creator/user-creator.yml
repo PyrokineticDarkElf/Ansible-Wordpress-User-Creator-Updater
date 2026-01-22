@@ -1,0 +1,38 @@
+---
+# tasks/user-creator/user-creator.yml
+
+- name: "Generate User Login"
+  ansible.builtin.set_fact:
+    gen_user_login: "{{ name_pool[user_idx] }}"
+
+- name: "Validate user login is safe"
+  ansible.builtin.assert:
+    that:
+      - "gen_user_login | length > 0"
+    fail_msg: "Validation failed for {{ wp_user.email }}."
+
+- name: "Create WordPress User via WP-CLI"
+  ansible.builtin.command:
+    cmd: >
+      wp user create
+      "{{ gen_user_login }}"
+      "{{ wp_user.email }}"
+      --role="{{ final_role }}"
+      --display_name="{{ gen_display_name }}"
+      --user_nicename="{{ gen_nicename }}"
+      --first_name="{{ wp_user.first_name }}"
+      --last_name="{{ wp_user.last_name }}"
+      {{ '--description' if wp_user.description else '' }}
+      --send-email={{ final_send_email }}
+      --path="{{ wp_path }}"
+      --porcelain
+  register: wp_create_result
+  changed_when: wp_create_result.rc == 0
+
+- name: "Log Creation Success"
+  ansible.builtin.debug:
+    msg: >-
+      "✅ Successfully created user '{{ gen_user_login }}'
+      Role: {{ final_role }}
+      ID: {{ wp_create_result.stdout }}
+      Host: {{ inventory_hostname }}"
