@@ -1,0 +1,13 @@
+---
+ansible_python_interpreter: auto_silent # auto_silent, auto, or path to python
+
+wp_path: "public_html" # path to wordpress installation
+generate_random_number: true # add random number to generated usernames
+selected_dictionaries: ["feelings", "animals"] # default dictionaries
+
+users:
+  - file: users.csv
+    # dictionaries: ["feelings", "animals"] # Optional: override dictionaries for this file
+    overrides: # global overrides for all users in file
+      #role: "administrator" # default to subscriber
+      send_email: false # default to false

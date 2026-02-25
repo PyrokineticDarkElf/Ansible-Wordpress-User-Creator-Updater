@@ -12,11 +12,9 @@ Thumbs.db
 *.log
 
 # Project specific
-# Users folder
 users/
-
-# Dictionary folder
-scripts/generate_names/dictionaries/
-
-# hosts file
+scripts/generate_names/dictionaries/*
+!scripts/generate_names/dictionaries/animals.js.example
+!scripts/generate_names/dictionaries/feelings.js.example
 hosts.ini
+config/vars.yml

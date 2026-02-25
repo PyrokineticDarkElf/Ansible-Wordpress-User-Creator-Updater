@@ -20,5 +20,5 @@
     "quirky",
     "sleeping",
     "drowsy",
-    "confused",
+    "confused"
 ]

@@ -8,7 +8,7 @@
 - name: "Generate a pool of unique usernames for {{ group.file }}"
   ansible.builtin.set_fact:
     # Run script and convert newline-separated output into a list
-    name_pool: "{{ lookup('ansible.builtin.pipe', 'python3 scripts/generate_names/generate.py ' + (csv_data.list | length | string)) | split('\n') }}"
+    name_pool: "{{ lookup('ansible.builtin.pipe', 'python3 scripts/generate_names/generate.py ' + (csv_data.list | length | string) + ( ' -n' if (generate_random_number | default(false)) else '' ) + ( ' -d ' + (group.dictionaries | default(selected_dictionaries) | join(' ')) )) | split('\n') }}"
   delegate_to: localhost
 
 - name: "Iterate through rows in {{ group.file }}"
